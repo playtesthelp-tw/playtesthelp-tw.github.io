@@ -1,0 +1,843 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Play商店封測互助站｜12 人 × 14 天互助</title>
+<meta name="description" content="台灣 Android 獨立開發者 Google Play 封閉測試媒合：開發者刊登缺人需求，測試員報名互測，湊滿 12 人連續 14 天。">
+<style>
+  :root{
+    --bg:#fff8f0; --card:#ffffff; --ink:#263238; --muted:#6b7a80;
+    --teal:#0e7c66; --teal-dark:#0a5f4f; --orange:#f59e0b; --orange-soft:#fef3c7;
+    --line:#f0e2d0; --danger:#b3261e; --radius:16px;
+    --shadow:0 2px 10px rgba(120,80,20,.08);
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;
+       background:var(--bg);color:var(--ink);line-height:1.6}
+  a{color:var(--teal-dark)}
+  .wrap{max-width:960px;margin:0 auto;padding:0 16px 64px}
+  header.hero{background:linear-gradient(135deg,#0e7c66,#14a085 55%,#f59e0b 130%);
+    color:#fff;padding:40px 16px 28px;text-align:center}
+  header.hero h1{margin:0 0 8px;font-size:clamp(26px,6vw,40px);letter-spacing:.02em}
+  header.hero p{margin:4px auto;max-width:640px;opacity:.95}
+  .hero .big{font-size:clamp(16px,4vw,20px);font-weight:700}
+  nav.chips{position:sticky;top:0;z-index:10;background:rgba(255,248,240,.95);
+    backdrop-filter:blur(6px);border-bottom:1px solid var(--line);
+    display:flex;gap:8px;overflow-x:auto;padding:10px 16px;justify-content:flex-start}
+  nav.chips a{flex:0 0 auto;text-decoration:none;color:var(--teal-dark);font-weight:700;
+    border:1.5px solid var(--teal);border-radius:999px;padding:5px 14px;font-size:14px;background:#fff}
+  nav.chips a:hover{background:var(--teal);color:#fff}
+  @media(min-width:760px){nav.chips{justify-content:center}}
+  .stats{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin:20px 0 4px}
+  @media(min-width:640px){.stats{grid-template-columns:repeat(4,1fr)}}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    box-shadow:var(--shadow);padding:14px;text-align:center}
+  .stat .num{font-size:28px;font-weight:800;color:var(--teal-dark);line-height:1.2}
+  .stat .label{font-size:13px;color:var(--muted)}
+  section{margin-top:36px}
+  section>h2{font-size:22px;margin:0 0 6px}
+  section>.sub{color:var(--muted);margin:0 0 16px;font-size:15px}
+  .banner{border-radius:var(--radius);padding:14px 16px;margin:20px 0 0;font-size:15px}
+  .banner.warn{background:var(--orange-soft);border:1px solid #f5d78e}
+  .banner.error{background:#fdecea;border:1px solid #f3b8b3;color:var(--danger)}
+  .banner button{margin-left:8px}
+  .filters{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+  .filters label{font-size:14px;font-weight:700;color:var(--muted);display:flex;align-items:center;gap:6px}
+  select,input[type=text],input[type=url],input[type=number],input[type=date],textarea{
+    width:100%;padding:10px 12px;border:1.5px solid #d8e2df;border-radius:10px;
+    font:inherit;font-size:16px;background:#fff;color:var(--ink)}
+  select:focus,input:focus,textarea:focus{outline:2px solid var(--teal);border-color:var(--teal)}
+  .filters select{width:auto}
+  .grid{display:grid;grid-template-columns:1fr;gap:16px}
+  @media(min-width:720px){.grid{grid-template-columns:1fr 1fr}}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    box-shadow:var(--shadow);padding:18px}
+  .card h3{margin:0 0 4px;font-size:19px;word-break:break-word}
+  .card .pkg{font-size:12px;color:var(--muted);word-break:break-all}
+  .card .desc{margin:8px 0;white-space:pre-wrap;word-break:break-word}
+  .tags{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+  .tag{font-size:12px;font-weight:700;border-radius:999px;padding:2px 10px;background:#e6f4f0;color:var(--teal-dark)}
+  .tag.hot{background:var(--orange-soft);color:#92400e}
+  .tag.full{background:#e8e8e8;color:#555}
+  .progress{height:10px;background:#eef2f1;border-radius:999px;overflow:hidden;margin:10px 0 4px}
+  .progress>i{display:block;height:100%;background:linear-gradient(90deg,var(--teal),#22b58f);border-radius:999px}
+  .meta{font-size:14px;color:var(--muted)}
+  .meta b{color:var(--ink)}
+  .card .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+  button,.btn{font:inherit;font-weight:700;border-radius:10px;border:1.5px solid var(--teal);
+    background:#fff;color:var(--teal-dark);padding:9px 16px;cursor:pointer;text-decoration:none;
+    display:inline-block;font-size:15px;text-align:center}
+  button.primary,.btn.primary{background:var(--teal);color:#fff}
+  button.primary:hover,.btn.primary:hover{background:var(--teal-dark)}
+  button:disabled{opacity:.5;cursor:not-allowed}
+  .empty{background:var(--card);border:2px dashed var(--line);border-radius:var(--radius);
+    padding:32px 20px;text-align:center;color:var(--muted)}
+  .empty .big{font-size:18px;font-weight:800;color:var(--ink);margin-bottom:6px}
+  form.panel{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    box-shadow:var(--shadow);padding:20px}
+  .field{margin-bottom:14px}
+  .field label{display:block;font-weight:700;font-size:14px;margin-bottom:5px}
+  .field .hint{font-size:13px;color:var(--muted);font-weight:400}
+  .row2{display:grid;grid-template-columns:1fr;gap:0 14px}
+  @media(min-width:640px){.row2{grid-template-columns:1fr 1fr}}
+  .check{display:flex;gap:8px;align-items:flex-start;font-size:15px}
+  .check input{width:20px;height:20px;margin-top:3px;flex:0 0 auto}
+  .form-msg{margin-top:12px;font-size:15px;min-height:1.5em}
+  .form-msg.ok{color:var(--teal-dark);font-weight:700}
+  .form-msg.err{color:var(--danger);font-weight:700}
+  .signup-box{margin-top:14px;border-top:1px dashed var(--line);padding-top:14px;display:none}
+  .signup-box.open{display:block}
+  .tester-list{display:grid;grid-template-columns:1fr;gap:12px}
+  @media(min-width:720px){.tester-list{grid-template-columns:1fr 1fr}}
+  .tester{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    box-shadow:var(--shadow);padding:14px 16px}
+  .tester b{font-size:16px}
+  ul.rules{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    box-shadow:var(--shadow);padding:18px 18px 18px 38px;margin:0}
+  ul.rules li{margin:6px 0}
+  .share-box{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    box-shadow:var(--shadow);padding:20px}
+  .share-box pre{white-space:pre-wrap;word-break:break-word;background:var(--bg);
+    border:1px solid var(--line);border-radius:10px;padding:14px;font:inherit;font-size:15px;margin:0 0 14px}
+  footer{margin-top:48px;text-align:center;color:var(--muted);font-size:13px}
+  .loading{text-align:center;color:var(--muted);padding:28px 0}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <h1>🧪 Play商店封測互助站</h1>
+  <p class="big">湊滿 12 人，連續 14 天，一起過 Google Play 封閉測試</p>
+  <p>開發者刊登缺人需求，測試員報名互測。真人、真裝置、每天真的打開用。</p>
+</header>
+
+<nav class="chips">
+  <a href="#board">刊登牆</a>
+  <a href="#post">我要刊登</a>
+  <a href="#tester">我要當測試員</a>
+  <a href="#checkin">每日打卡</a>
+  <a href="#rules">規則</a>
+  <a href="#service">湊滿服務</a>
+  <a href="#share">分享</a>
+</nav>
+
+<div class="wrap">
+  <div id="api-banner"></div>
+
+  <div class="stats" id="stats">
+    <div class="stat"><div class="num" id="stat-listings">–</div><div class="label">刊登中的 App</div></div>
+    <div class="stat"><div class="num" id="stat-needed">–</div><div class="label">總共還缺的人</div></div>
+    <div class="stat"><div class="num" id="stat-testers">–</div><div class="label">報名的測試員</div></div>
+    <div class="stat"><div class="num" id="stat-checkins">–</div><div class="label">今日打卡人次</div></div>
+  </div>
+
+  <section id="board">
+    <h2>📋 刊登牆</h2>
+    <p class="sub">這些 App 正在湊封閉測試的人。看到想幫的，點「加入連結」先加入測試，再回來按「我加入了」登記，開發者才知道人數。</p>
+    <div class="filters">
+      <label>地區
+        <select id="filter-region"><option value="">全部地區</option></select>
+      </label>
+      <label>狀態
+        <select id="filter-status">
+          <option value="">全部</option>
+          <option value="need">還缺人</option>
+          <option value="full">已滿 12 人</option>
+        </select>
+      </label>
+    </div>
+    <div id="board-list"><div class="loading">載入刊登中…</div></div>
+  </section>
+
+  <section id="post">
+    <h2>🚀 我要刊登</h2>
+    <p class="sub">填完立刻上牆。加入連結請放 Google 群組連結或 Play 測試 opt-in 連結，讓測試員點了就能加入。</p>
+    <form class="panel" id="form-listing" novalidate>
+      <div class="row2">
+        <div class="field">
+          <label for="l-appName">App 名稱 *</label>
+          <input type="text" id="l-appName" maxlength="60" placeholder="例如：我的記帳 App" required>
+        </div>
+        <div class="field">
+          <label for="l-packageName">套件名稱 <span class="hint">（選填）</span></label>
+          <input type="text" id="l-packageName" maxlength="120" placeholder="com.example.app">
+        </div>
+      </div>
+      <div class="field">
+        <label for="l-description">簡介 * <span class="hint">（這 App 做什麼、希望測試員幫忙看什麼）</span></label>
+        <textarea id="l-description" maxlength="300" rows="3" placeholder="例如：給上班族的記帳小工具。希望幫忙確認新增支出和報表流程。" required></textarea>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label for="l-region">測試地區 *</label>
+          <select id="l-region">
+            <option value="台灣">台灣</option>
+            <option value="全球">全球</option>
+            <option value="日本">日本</option>
+            <option value="美國">美國</option>
+            <option value="其他">其他</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="l-neededCount">需要人數 *</label>
+          <input type="number" id="l-neededCount" min="1" max="100" value="12" required>
+        </div>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label for="l-startDate">開始日期</label>
+          <input type="date" id="l-startDate">
+        </div>
+        <div class="field">
+          <label for="l-contact">聯絡方式 * <span class="hint">（Email 或 Threads 帳號，會公開顯示）</span></label>
+          <input type="text" id="l-contact" maxlength="120" placeholder="you@example.com 或 @yourname" required>
+        </div>
+      </div>
+      <div class="field">
+        <label for="l-joinUrl">加入連結 * <span class="hint">（Google 群組或 Play opt-in 連結）</span></label>
+        <input type="url" id="l-joinUrl" maxlength="500" placeholder="https://groups.google.com/g/..." required>
+      </div>
+      <div class="field check">
+        <input type="checkbox" id="l-willingMutual" checked>
+        <label for="l-willingMutual" style="font-weight:400">我也願意幫別人測（互測）</label>
+      </div>
+      <button type="submit" class="primary" id="btn-listing">刊登上牆</button>
+      <div class="form-msg" id="msg-listing" role="status"></div>
+    </form>
+  </section>
+
+  <section id="tester">
+    <h2>🙋 我要當測試員</h2>
+    <p class="sub">留下你的地區和裝置，缺人的開發者會來找你。自己也有 App 要測的，記得寫上來互測。</p>
+    <form class="panel" id="form-tester" novalidate>
+      <div class="row2">
+        <div class="field">
+          <label for="t-nickname">暱稱 *</label>
+          <input type="text" id="t-nickname" maxlength="40" placeholder="大家怎麼稱呼你" required>
+        </div>
+        <div class="field">
+          <label for="t-region">地區 *</label>
+          <select id="t-region">
+            <option value="台灣">台灣</option>
+            <option value="全球">全球</option>
+            <option value="日本">日本</option>
+            <option value="美國">美國</option>
+            <option value="其他">其他</option>
+          </select>
+        </div>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label for="t-device">裝置 <span class="hint">（選填）</span></label>
+          <input type="text" id="t-device" maxlength="60" placeholder="例如：Pixel 8 / Samsung S24">
+        </div>
+        <div class="field">
+          <label for="t-contact">聯絡方式 * <span class="hint">（會公開顯示）</span></label>
+          <input type="text" id="t-contact" maxlength="120" placeholder="Email 或 Threads 帳號" required>
+        </div>
+      </div>
+      <div class="field">
+        <label for="t-mutualApp">我也有 App 要互測 <span class="hint">（選填，寫 App 名稱）</span></label>
+        <input type="text" id="t-mutualApp" maxlength="120" placeholder="沒有就留空">
+      </div>
+      <button type="submit" class="primary" id="btn-tester">報名當測試員</button>
+      <div class="form-msg" id="msg-tester" role="status"></div>
+    </form>
+    <h3 style="margin:24px 0 12px">測試員牆</h3>
+    <div id="tester-list"><div class="loading">載入測試員中…</div></div>
+  </section>
+
+  <section id="checkin">
+    <h2>✅ 每日打卡</h2>
+    <p class="sub">加入測試後，每天打開 App 用一下，再回來打卡。開發者看得到進度，申請正式版時也比較好說明測試員真的有在用。</p>
+    <form class="panel" id="form-checkin" novalidate>
+      <div class="row2">
+        <div class="field">
+          <label for="c-listingId">我加入的刊登 *</label>
+          <select id="c-listingId"><option value="">— 先選刊登 —</option></select>
+        </div>
+        <div class="field">
+          <label for="c-nickname">暱稱 * <span class="hint">（跟加入登記時一樣）</span></label>
+          <input type="text" id="c-nickname" maxlength="40" placeholder="你的暱稱" required>
+        </div>
+      </div>
+      <button type="submit" class="primary" id="btn-checkin">今天打卡</button>
+      <div class="form-msg" id="msg-checkin" role="status"></div>
+    </form>
+  </section>
+
+  <section id="rules">
+    <h2>📌 互測規則</h2>
+    <p class="sub">照這個做，Google 才會認你的封閉測試。</p>
+    <ul class="rules">
+      <li><b>真人、真裝置</b>：用自己的手機和 Google 帳號加入，不要假帳號、不要模擬器灌人數。</li>
+      <li><b>每天真的打開用</b>：點開 App 實際操作幾下，不要只加入不開啟，參與度不足會被退回。</li>
+      <li><b>給私下回饋</b>：發現問題直接告訴開發者；封閉測試不能留公開評論，也不要灌評分。</li>
+      <li><b>滿 14 天才退出</b>：中途退出會讓開發者的 14 天重算，真的要退先通知對方找替補。</li>
+      <li><b>掉人要通知</b>：開發者發現人數掉下來，盡快回刊登牆補招，目標多招幾個防退出。</li>
+      <li><b>互測要對等</b>：別人幫你測滿 14 天，你也幫對方測滿，不要先畢業就解除安裝。</li>
+    </ul>
+  </section>
+
+
+  <section id="service">
+    <h2>🤝 沒時間慢慢湊？湊滿服務</h2>
+    <p class="sub">刊登和互測永遠免費。趕時間、湊不到人、或怕中途掉人的，可以用付費服務，我們幫你把人找齊、盯滿 14 天。</p>
+    <ul class="rules">
+      <li><b>保證湊滿 NT$499／個 App</b>：媒合 12 名以上真人測試員（台灣地區可指定），每日提醒打卡，中途退出免費補人，直到滿 14 天。湊不滿全額退費。</li>
+      <li><b>刊登置頂 NT$99／14 天</b>：你的刊登排在刊登牆最前面，先被測試員看到。</li>
+      <li><b>正式版申請協助 NT$299</b>：幫你整理測試回饋、寫申請正式版時 Google 問的問題（測試方式、回饋、改了什麼）。</li>
+    </ul>
+    <p class="sub">想用服務或先問問看，寫信到 <a href="mailto:playtesthelp.tw@gmail.com?subject=%E5%B0%81%E9%96%89%E6%B8%AC%E8%A9%A6%E6%B9%8A%E6%BB%BF%E6%9C%8D%E5%8B%99">playtesthelp.tw@gmail.com</a>，附上你的 App 名稱和刊登連結。真人真裝置實際使用，不賣評論、不灌評分、不保證審查結果。</p>
+  </section>
+
+  <section id="share">
+    <h2>📣 分享出去</h2>
+    <p class="sub">人越多媒合越快。複製這段貼到 Threads 或開發者社團：</p>
+    <div class="share-box">
+      <pre id="share-text"></pre>
+      <button type="button" class="primary" id="btn-copy-share">一鍵複製分享文案</button>
+      <div class="form-msg" id="msg-share" role="status"></div>
+    </div>
+  </section>
+
+  <footer>
+    Play商店封測互助站｜台灣獨立開發者互助<br>
+    本站只做媒合，不保證通過 Google 審查；請用真人真裝置認真測試。
+  </footer>
+</div>
+
+<script>
+'use strict';
+/* ============================================================
+   後端 API：部署 Apps Script Web App 後，把網址填在這裡
+   （形如 https://script.google.com/macros/s/AKfyc.../exec）
+   ============================================================ */
+var API_URL = 'https://script.google.com/macros/s/AKfycbwGuEguXco1L26RPWGs5_03qgi2o9VtzklJ6mKs9XGdprmPZpqF7y4C7DUKBdy4tCC0/exec';
+
+var LIMITS = { appName:60, packageName:120, description:300, region:30,
+               joinUrl:500, contact:120, nickname:40, device:60, mutualApp:120 };
+
+var state = { listings:[], testers:[], signups:[], checkins:[],
+              loaded:false, error:null };
+var lastSubmitAt = 0;
+
+/* ---------- 純函式（可單元測試） ---------- */
+
+function escapeHtml(value) {
+  return String(value === null || value === undefined ? '' : value)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+
+function safeUrl(value) {
+  var s = String(value || '').trim();
+  return /^https?:\/\/[^\s<>"']+$/i.test(s) ? s : '';
+}
+
+function trimLimit(value, max) {
+  var s = String(value === null || value === undefined ? '' : value).trim();
+  return s.length > max ? s.slice(0, max) : s;
+}
+
+function todayLocal(now) {
+  var d = now ? new Date(now) : new Date();
+  var m = ('0' + (d.getMonth() + 1)).slice(-2);
+  var day = ('0' + d.getDate()).slice(-2);
+  return d.getFullYear() + '-' + m + '-' + day;
+}
+
+/** 兩個 yyyy-mm-dd 相差幾天（b - a） */
+function daysBetween(a, b) {
+  var pa = String(a || '').slice(0, 10).split('-');
+  var pb = String(b || '').slice(0, 10).split('-');
+  if (pa.length !== 3 || pb.length !== 3) return null;
+  var da = Date.UTC(+pa[0], +pa[1] - 1, +pa[2]);
+  var db = Date.UTC(+pb[0], +pb[1] - 1, +pb[2]);
+  if (isNaN(da) || isNaN(db)) return null;
+  return Math.round((db - da) / 86400000);
+}
+
+function computeStats(listing, signups, checkins, today) {
+  var joined = signups.filter(function (s) { return String(s.listingId) === String(listing.id); });
+  var mine = checkins.filter(function (c) { return String(c.listingId) === String(listing.id); });
+  var needed = parseInt(listing.neededCount, 10) || 12;
+  var elapsed = daysBetween(listing.startDate, today);
+  var dayNumber = elapsed === null ? null : elapsed + 1; // 開始日 = 第 1 天
+  var todayCount = mine.filter(function (c) {
+    return String(c.date).slice(0, 10) === today;
+  }).length;
+  var distinctDays = {};
+  mine.forEach(function (c) { distinctDays[String(c.date).slice(0, 10)] = true; });
+  return {
+    joinedCount: joined.length,
+    neededCount: needed,
+    stillNeeded: Math.max(0, needed - joined.length),
+    isFull: joined.length >= needed,
+    dayNumber: dayNumber,
+    daysLeft: dayNumber === null ? null : Math.max(0, 14 - dayNumber + 1),
+    checkinTotal: mine.length,
+    checkinToday: todayCount,
+    checkinDays: Object.keys(distinctDays).length
+  };
+}
+
+function filterListings(listings, signups, checkins, region, status, today) {
+  return listings.filter(function (l) {
+    if (region && String(l.region) !== region) return false;
+    if (status) {
+      var st = computeStats(l, signups, checkins, today);
+      if (status === 'need' && st.isFull) return false;
+      if (status === 'full' && !st.isFull) return false;
+    }
+    return true;
+  });
+}
+
+function validateListing(d) {
+  var errors = [];
+  if (!trimLimit(d.appName, LIMITS.appName)) errors.push('請填 App 名稱');
+  if (!trimLimit(d.description, LIMITS.description)) errors.push('請填簡介');
+  if (!trimLimit(d.region, LIMITS.region)) errors.push('請選地區');
+  if (!trimLimit(d.contact, LIMITS.contact)) errors.push('請填聯絡方式');
+  if (!safeUrl(d.joinUrl)) errors.push('加入連結要是 http(s) 開頭的網址');
+  var needed = parseInt(d.neededCount, 10);
+  if (isNaN(needed) || needed < 1 || needed > 100) errors.push('需要人數要介於 1 到 100');
+  if (d.startDate && !/^\d{4}-\d{2}-\d{2}$/.test(d.startDate)) errors.push('開始日期格式不正確');
+  return errors;
+}
+
+function validateTester(d) {
+  var errors = [];
+  if (!trimLimit(d.nickname, LIMITS.nickname)) errors.push('請填暱稱');
+  if (!trimLimit(d.region, LIMITS.region)) errors.push('請選地區');
+  if (!trimLimit(d.contact, LIMITS.contact)) errors.push('請填聯絡方式');
+  return errors;
+}
+
+function validateSignup(d) {
+  var errors = [];
+  if (!d.listingId) errors.push('缺少刊登編號');
+  if (!trimLimit(d.nickname, LIMITS.nickname)) errors.push('請填暱稱');
+  if (!trimLimit(d.contact, LIMITS.contact)) errors.push('請填聯絡方式');
+  return errors;
+}
+
+function validateCheckin(d) {
+  var errors = [];
+  if (!d.listingId) errors.push('請選刊登');
+  if (!trimLimit(d.nickname, LIMITS.nickname)) errors.push('請填暱稱');
+  return errors;
+}
+
+function apiConfigured(url) {
+  return /^https:\/\/script\.google\.com\//.test(String(url || ''));
+}
+
+/* ---------- API ---------- */
+
+function fetchData() {
+  return fetch(API_URL, { method: 'GET' })
+    .then(function (res) {
+      if (!res.ok) throw new Error('伺服器回應 ' + res.status);
+      return res.json();
+    })
+    .then(function (data) {
+      if (!data || data.ok !== true) {
+        throw new Error((data && data.error) || '後端回應格式不正確');
+      }
+      state.listings = data.listings || [];
+      state.testers = data.testers || [];
+      state.signups = data.signups || [];
+      state.checkins = data.checkins || [];
+      state.loaded = true;
+      state.error = null;
+      return data;
+    });
+}
+
+/** text/plain 送 JSON，避免 CORS preflight（Apps Script 不處理 OPTIONS） */
+function postAction(action, payload) {
+  var now = Date.now();
+  if (now - lastSubmitAt < 2000) {
+    return Promise.reject(new Error('送太快了，等兩秒再試'));
+  }
+  lastSubmitAt = now;
+  var body = Object.assign({ action: action }, payload);
+  return fetch(API_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify(body)
+  }).then(function (res) {
+    if (!res.ok) throw new Error('伺服器回應 ' + res.status);
+    return res.json();
+  }).then(function (data) {
+    if (!data || data.ok !== true) {
+      throw new Error((data && data.error) || '送出失敗，請稍後再試');
+    }
+    return data;
+  });
+}
+
+/* ---------- 渲染 ---------- */
+
+function el(id) { return document.getElementById(id); }
+
+function renderBanner() {
+  var box = el('api-banner');
+  if (!apiConfigured(API_URL)) {
+    box.innerHTML = '<div class="banner warn"><b>網站還在設定中：</b>' +
+      '後端尚未連接，刊登牆還沒辦法顯示，表單也還不能送出。站長部署完成後這裡會自動恢復。</div>';
+    return;
+  }
+  if (state.error) {
+    box.innerHTML = '<div class="banner error"><b>連不上後端：</b>' +
+      escapeHtml(state.error) +
+      '<button type="button" id="btn-retry">重新載入</button></div>';
+    el('btn-retry').addEventListener('click', loadAndRender);
+    return;
+  }
+  box.innerHTML = '';
+}
+
+function renderStats() {
+  var today = todayLocal();
+  var stillNeeded = 0;
+  state.listings.forEach(function (l) {
+    stillNeeded += computeStats(l, state.signups, state.checkins, today).stillNeeded;
+  });
+  var todayCheckins = state.checkins.filter(function (c) {
+    return String(c.date).slice(0, 10) === today;
+  }).length;
+  el('stat-listings').textContent = state.loaded ? state.listings.length : '–';
+  el('stat-needed').textContent = state.loaded ? stillNeeded : '–';
+  el('stat-testers').textContent = state.loaded ? state.testers.length : '–';
+  el('stat-checkins').textContent = state.loaded ? todayCheckins : '–';
+}
+
+function renderRegionFilter() {
+  var select = el('filter-region');
+  var current = select.value;
+  var regions = {};
+  state.listings.forEach(function (l) { if (l.region) regions[l.region] = true; });
+  var html = '<option value="">全部地區</option>';
+  Object.keys(regions).sort().forEach(function (r) {
+    html += '<option value="' + escapeHtml(r) + '">' + escapeHtml(r) + '</option>';
+  });
+  select.innerHTML = html;
+  select.value = current;
+}
+
+function listingCard(l, today) {
+  var st = computeStats(l, state.signups, state.checkins, today);
+  var pct = Math.min(100, Math.round(st.joinedCount / st.neededCount * 100));
+  var joinUrl = safeUrl(l.joinUrl);
+  var dayText = st.dayNumber === null ? '' :
+    (st.dayNumber < 1 ? '尚未開始' :
+      '第 ' + st.dayNumber + ' 天' + (st.daysLeft > 0 ? '，還剩 ' + st.daysLeft + ' 天' : '，已滿 14 天'));
+  var html = '<article class="card">' +
+    '<h3>' + escapeHtml(l.appName) + '</h3>' +
+    (l.packageName ? '<div class="pkg">' + escapeHtml(l.packageName) + '</div>' : '') +
+    '<div class="tags">' +
+      '<span class="tag">' + escapeHtml(l.region) + '</span>' +
+      (st.isFull ? '<span class="tag full">已滿 ' + st.neededCount + ' 人</span>'
+                 : '<span class="tag hot">還缺 ' + st.stillNeeded + ' 人</span>') +
+      (l.willingMutual === true || l.willingMutual === 'true' || l.willingMutual === 'TRUE'
+        ? '<span class="tag">願意互測</span>' : '') +
+    '</div>' +
+    '<p class="desc">' + escapeHtml(l.description) + '</p>' +
+    '<div class="progress"><i style="width:' + pct + '%"></i></div>' +
+    '<div class="meta">已加入 <b>' + st.joinedCount + ' / ' + st.neededCount + '</b> 人' +
+      (dayText ? '・' + escapeHtml(dayText) : '') +
+      '<br>打卡：今日 <b>' + st.checkinToday + '</b> 人・累計 ' + st.checkinTotal +
+      ' 人次（' + st.checkinDays + ' 天）' +
+      '<br>聯絡：' + escapeHtml(l.contact) + '</div>' +
+    '<div class="actions">' +
+      (joinUrl ? '<a class="btn primary" href="' + escapeHtml(joinUrl) +
+                 '" target="_blank" rel="noopener noreferrer">加入連結</a>' : '') +
+      '<button type="button" data-signup-toggle="' + escapeHtml(l.id) + '">我加入了，登記人數</button>' +
+    '</div>' +
+    '<form class="signup-box" data-signup-form="' + escapeHtml(l.id) + '" novalidate>' +
+      '<div class="row2">' +
+        '<div class="field"><label>暱稱 *</label>' +
+          '<input type="text" name="nickname" maxlength="40" required></div>' +
+        '<div class="field"><label>聯絡方式 *</label>' +
+          '<input type="text" name="contact" maxlength="120" placeholder="Email 或 Threads" required></div>' +
+      '</div>' +
+      '<button type="submit" class="primary">登記加入</button>' +
+      '<div class="form-msg" role="status"></div>' +
+    '</form>' +
+  '</article>';
+  return html;
+}
+
+function renderBoard() {
+  var box = el('board-list');
+  if (!apiConfigured(API_URL)) {
+    box.innerHTML = '<div class="empty"><div class="big">後端設定中</div>' +
+      '部署完成後，刊登會即時出現在這裡。</div>';
+    return;
+  }
+  if (!state.loaded) { box.innerHTML = '<div class="loading">載入刊登中…</div>'; return; }
+  var today = todayLocal();
+  var list = filterListings(state.listings, state.signups, state.checkins,
+    el('filter-region').value, el('filter-status').value, today);
+  if (state.listings.length === 0) {
+    box.innerHTML = '<div class="empty"><div class="big">還沒有人刊登，你來當第一個 🚀</div>' +
+      '不管你是獨立開發者還是小團隊，只要卡在 12 人／14 天，' +
+      '往下填「我要刊登」，測試員就會來找你。</div>';
+    return;
+  }
+  if (list.length === 0) {
+    box.innerHTML = '<div class="empty">這個篩選條件下沒有刊登，換個地區或狀態看看。</div>';
+    return;
+  }
+  // 還缺人的排前面，新的排前面
+  list = list.slice().sort(function (a, b) {
+    var sa = computeStats(a, state.signups, state.checkins, today);
+    var sb = computeStats(b, state.signups, state.checkins, today);
+    if (sa.isFull !== sb.isFull) return sa.isFull ? 1 : -1;
+    return String(b.createdAt).localeCompare(String(a.createdAt));
+  });
+  box.innerHTML = '<div class="grid">' +
+    list.map(function (l) { return listingCard(l, today); }).join('') + '</div>';
+  bindSignupForms();
+}
+
+function renderTesters() {
+  var box = el('tester-list');
+  if (!apiConfigured(API_URL)) {
+    box.innerHTML = '<div class="empty">後端設定中，部署完成後測試員會出現在這裡。</div>';
+    return;
+  }
+  if (!state.loaded) { box.innerHTML = '<div class="loading">載入測試員中…</div>'; return; }
+  if (state.testers.length === 0) {
+    box.innerHTML = '<div class="empty"><div class="big">還沒有測試員報名</div>' +
+      '願意幫忙測的，填上面表單當第一個。</div>';
+    return;
+  }
+  var list = state.testers.slice().sort(function (a, b) {
+    return String(b.createdAt).localeCompare(String(a.createdAt));
+  });
+  box.innerHTML = '<div class="tester-list">' + list.map(function (t) {
+    return '<div class="tester"><b>' + escapeHtml(t.nickname) + '</b>' +
+      '<div class="tags"><span class="tag">' + escapeHtml(t.region) + '</span>' +
+      (t.mutualApp ? '<span class="tag hot">互測：' + escapeHtml(t.mutualApp) + '</span>' : '') +
+      '</div><div class="meta">' +
+      (t.device ? '裝置：' + escapeHtml(t.device) + '<br>' : '') +
+      '聯絡：' + escapeHtml(t.contact) + '</div></div>';
+  }).join('') + '</div>';
+}
+
+function renderCheckinOptions() {
+  var select = el('c-listingId');
+  var current = select.value;
+  var html = '<option value="">— 先選刊登 —</option>';
+  state.listings.forEach(function (l) {
+    html += '<option value="' + escapeHtml(l.id) + '">' + escapeHtml(l.appName) + '</option>';
+  });
+  select.innerHTML = html;
+  select.value = current;
+}
+
+function renderAll() {
+  renderBanner();
+  renderStats();
+  renderRegionFilter();
+  renderBoard();
+  renderTesters();
+  renderCheckinOptions();
+}
+
+function loadAndRender() {
+  if (!apiConfigured(API_URL)) { renderAll(); return Promise.resolve(); }
+  return fetchData()
+    .then(renderAll)
+    .catch(function (err) {
+      state.error = err.message;
+      renderAll();
+    });
+}
+
+/* ---------- 表單 ---------- */
+
+function setMsg(id, text, ok) {
+  var m = el(id);
+  m.textContent = text;
+  m.className = 'form-msg ' + (ok ? 'ok' : 'err');
+}
+
+function guardSubmit(btn, msgId) {
+  if (!apiConfigured(API_URL)) {
+    setMsg(msgId, '後端還沒連接，現在還不能送出。', false);
+    return false;
+  }
+  btn.disabled = true;
+  return true;
+}
+
+function bindSignupForms() {
+  document.querySelectorAll('[data-signup-toggle]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var form = document.querySelector(
+        '[data-signup-form="' + btn.getAttribute('data-signup-toggle') + '"]');
+      if (form) form.classList.toggle('open');
+    });
+  });
+  document.querySelectorAll('[data-signup-form]').forEach(function (form) {
+    form.addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      var listingId = form.getAttribute('data-signup-form');
+      var data = {
+        listingId: listingId,
+        nickname: form.elements.nickname.value,
+        contact: form.elements.contact.value
+      };
+      var msg = form.querySelector('.form-msg');
+      var errors = validateSignup(data);
+      if (errors.length) { msg.textContent = errors.join('、'); msg.className = 'form-msg err'; return; }
+      var btn = form.querySelector('button[type=submit]');
+      btn.disabled = true;
+      postAction('signup', data)
+        .then(function (res) {
+          msg.textContent = res.duplicate ? res.message : '登記好了，謝謝你！記得每天打開用並打卡。';
+          msg.className = 'form-msg ok';
+          return loadAndRender();
+        })
+        .catch(function (err) {
+          msg.textContent = err.message; msg.className = 'form-msg err';
+          btn.disabled = false;
+        });
+    });
+  });
+}
+
+function shareText() {
+  var url = (typeof location !== 'undefined') ? location.href.split('#')[0] : '';
+  return 'Google Play 封閉測試湊不到 12 人嗎？\n' +
+    '我做了一個媒合站，開發者刊登缺人、測試員報名互測，湊滿 12 人連續 14 天。\n' +
+    '真人真裝置、每天真的打開用，台灣開發者優先。\n' + url;
+}
+
+function init() {
+  el('l-startDate').value = todayLocal();
+  el('share-text').textContent = shareText();
+  el('filter-region').addEventListener('change', renderBoard);
+  el('filter-status').addEventListener('change', renderBoard);
+
+  el('form-listing').addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    var data = {
+      appName: el('l-appName').value,
+      packageName: el('l-packageName').value,
+      description: el('l-description').value,
+      region: el('l-region').value,
+      neededCount: el('l-neededCount').value,
+      startDate: el('l-startDate').value,
+      joinUrl: el('l-joinUrl').value,
+      contact: el('l-contact').value,
+      willingMutual: el('l-willingMutual').checked
+    };
+    var errors = validateListing(data);
+    if (errors.length) { setMsg('msg-listing', errors.join('、'), false); return; }
+    var btn = el('btn-listing');
+    if (!guardSubmit(btn, 'msg-listing')) return;
+    postAction('listing', data)
+      .then(function () {
+        setMsg('msg-listing', '刊登好了，已經上牆！把網站分享出去招人吧。', true);
+        el('form-listing').reset();
+        el('l-neededCount').value = 12;
+        el('l-startDate').value = todayLocal();
+        el('l-willingMutual').checked = true;
+        return loadAndRender();
+      })
+      .catch(function (err) { setMsg('msg-listing', err.message, false); })
+      .then(function () { btn.disabled = false; });
+  });
+
+  el('form-tester').addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    var data = {
+      nickname: el('t-nickname').value,
+      region: el('t-region').value,
+      device: el('t-device').value,
+      mutualApp: el('t-mutualApp').value,
+      contact: el('t-contact').value
+    };
+    var errors = validateTester(data);
+    if (errors.length) { setMsg('msg-tester', errors.join('、'), false); return; }
+    var btn = el('btn-tester');
+    if (!guardSubmit(btn, 'msg-tester')) return;
+    postAction('tester', data)
+      .then(function () {
+        setMsg('msg-tester', '報名好了，你已經在測試員牆上。', true);
+        el('form-tester').reset();
+        return loadAndRender();
+      })
+      .catch(function (err) { setMsg('msg-tester', err.message, false); })
+      .then(function () { btn.disabled = false; });
+  });
+
+  el('form-checkin').addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    var data = {
+      listingId: el('c-listingId').value,
+      nickname: el('c-nickname').value,
+      date: todayLocal()
+    };
+    var errors = validateCheckin(data);
+    if (errors.length) { setMsg('msg-checkin', errors.join('、'), false); return; }
+    var btn = el('btn-checkin');
+    if (!guardSubmit(btn, 'msg-checkin')) return;
+    postAction('checkin', data)
+      .then(function (res) {
+        setMsg('msg-checkin', res.duplicate ? res.message : '打卡成功，今天也謝謝你！', true);
+        return loadAndRender();
+      })
+      .catch(function (err) { setMsg('msg-checkin', err.message, false); })
+      .then(function () { btn.disabled = false; });
+  });
+
+  el('btn-copy-share').addEventListener('click', function () {
+    var text = shareText();
+    function done() { setMsg('msg-share', '複製好了，貼到 Threads 或社團吧。', true); }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done).catch(function () { fallbackCopy(text); done(); });
+    } else { fallbackCopy(text); done(); }
+  });
+
+  loadAndRender();
+}
+
+function fallbackCopy(text) {
+  var ta = document.createElement('textarea');
+  ta.value = text;
+  ta.style.position = 'fixed';
+  ta.style.opacity = '0';
+  document.body.appendChild(ta);
+  ta.select();
+  try { document.execCommand('copy'); } catch (e) { /* 使用者可手動複製 */ }
+  document.body.removeChild(ta);
+}
+
+if (typeof document !== 'undefined') {
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else { init(); }
+}
+
+if (typeof module !== 'undefined' && module.exports) {
+  module.exports = {
+    escapeHtml: escapeHtml, safeUrl: safeUrl, trimLimit: trimLimit,
+    todayLocal: todayLocal, daysBetween: daysBetween,
+    computeStats: computeStats, filterListings: filterListings,
+    validateListing: validateListing, validateTester: validateTester,
+    validateSignup: validateSignup, validateCheckin: validateCheckin,
+    apiConfigured: apiConfigured
+  };
+}
+</script>
+</body>
+</html>
