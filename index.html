@@ -166,7 +166,12 @@
 
   <section id="setup">
     <h2>🔧 加入群組設定（第一次刊登先看）</h2>
-    <p class="sub">測試員要加入你的封閉測試，靠的是 Google 群組。設定一次就好，之後換人、補人都不用改名單。</p>
+    <p class="sub">最方便：大家都用互助站公用群組。測試員加入一次就能幫測所有刊登，開發者把公用群組加進 Play Console 就不用自己建群組。</p>
+    <div class="actions" style="margin-bottom:16px">
+      <a class="btn primary" href="https://groups.google.com/g/playtesthelp-testers" target="_blank" rel="noopener noreferrer">加入公用群組（測試員點這裡）</a>
+      <button type="button" id="btn-copy-group">複製公用群組信箱（開發者貼到 Play Console）</button>
+    </div>
+    <p class="sub">公用群組：playtesthelp-testers@googlegroups.com。開發者：Play Console → 封閉測試 → 測試人員 → 加入這個群組，儲存發布，刊登時加入連結貼 https://groups.google.com/g/playtesthelp-testers 就好。想自己管名單也可以用自己的群組，步驟如下。</p>
     <div class="grid">
       <div class="card"><h3>開發者：3 步設定好</h3><p class="desc">1️⃣ 到 Google 群組建立一個群組（例如 yourapp-testers@googlegroups.com），權限設為「任何人都可以加入」。
 2️⃣ Play Console → 測試與發布 → 測試 → 封閉測試 → 測試人員，把這個群組加進去，儲存並發布變更。
@@ -866,6 +871,7 @@ function init() {
     el('queue-status').innerHTML += '<br>已依序開啟 ' + remaining.length + ' 個加入連結；若瀏覽器擋彈出視窗，請允許本站彈出視窗後按「重設進度」再全開一次。';
   });
   el('btn-queue-reset').addEventListener('click', function () { queueSave([]); renderQueue(); });
+  el('btn-copy-group').addEventListener('click', function () { copyText('playtesthelp-testers@googlegroups.com', el('btn-copy-group')); });
   el('filter-region').addEventListener('change', renderBoard);
   el('filter-status').addEventListener('change', renderBoard);
 
