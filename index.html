@@ -158,7 +158,6 @@
       <div class="actions" style="margin-top:12px">
         <button type="button" class="primary" id="btn-queue-next">開始連續幫測</button>
         <button type="button" id="btn-queue-all">⚡ 一次全開所有 App</button>
-        <button type="button" id="btn-queue-verify">🔍 檢測有沒有成功</button>
         <button type="button" id="btn-queue-reset">重設進度</button>
       </div>
       <div id="queue-list" style="margin-top:12px"></div>
@@ -849,17 +848,6 @@ function init() {
     });
     queueSave(done); renderQueue();
     el('queue-status').innerHTML += '<br>已依序開啟 ' + remaining.length + ' 個加入連結；若瀏覽器擋彈出視窗，請允許本站彈出視窗後按「重設進度」再全開一次。';
-  });
-  el('btn-queue-verify').addEventListener('click', function () {
-    var nick = remembered('nickname');
-    var today = todayLocal();
-    if (!nick) { el('queue-status').innerHTML = '先在任一刊登按「② 我加入了」填暱稱登記，之後就能用同暱稱檢測。'; return; }
-    var rows = queueItems().map(function (l) {
-      var signed = state.signups.some(function (x) { return String(x.listingId) === String(l.id) && String(x.nickname).toLowerCase() === nick.toLowerCase(); });
-      var checked = state.checkins.some(function (x) { return String(x.listingId) === String(l.id) && String(x.nickname).toLowerCase() === nick.toLowerCase() && String(x.date).slice(0,10) === today; });
-      return '<div class="meta">' + (signed && checked ? '✅ 成功' : signed ? '🟡 已登記、今天還沒打卡' : '⚠️ 還沒登記') + '｜' + escapeHtml(l.appName) + '</div>';
-    });
-    el('queue-list').innerHTML = '<div class="meta"><b>檢測結果（暱稱：' + escapeHtml(nick) + '）</b>：✅=已登記＋今日已打卡，代表幫測成功被記錄。</div>' + rows.join('');
   });
   el('btn-queue-reset').addEventListener('click', function () { queueSave([]); renderQueue(); });
   el('filter-region').addEventListener('change', renderBoard);
