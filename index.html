@@ -573,13 +573,15 @@ function listingCard(l, today) {
       (joinUrl ? '<a class="btn primary" href="' + escapeHtml(joinUrl) +
                  '" target="_blank" rel="noopener noreferrer">加入連結</a>' : '') +
       '<button type="button" data-signup-toggle="' + escapeHtml(l.id) + '">我加入了，登記人數</button>' +
+      '<button type="button" data-checkin-jump="' + escapeHtml(l.id) + '">今天打卡</button>' +
+      '<button type="button" data-copy-recruit="' + escapeHtml(l.id) + '">複製招募文案</button>' +
     '</div>' +
     '<form class="signup-box" data-signup-form="' + escapeHtml(l.id) + '" novalidate>' +
       '<div class="row2">' +
         '<div class="field"><label>暱稱 *</label>' +
-          '<input type="text" name="nickname" maxlength="40" required></div>' +
+          '<input type="text" name="nickname" maxlength="40" value="' + escapeHtml(remembered('nickname')) + '" required></div>' +
         '<div class="field"><label>聯絡方式 *</label>' +
-          '<input type="text" name="contact" maxlength="120" placeholder="Email 或 Threads" required></div>' +
+          '<input type="text" name="contact" maxlength="120" placeholder="Email 或 Threads" value="' + escapeHtml(remembered('contact')) + '" required></div>' +
       '</div>' +
       '<button type="submit" class="primary">登記加入</button>' +
       '<div class="form-msg" role="status"></div>' +
@@ -693,7 +695,34 @@ function guardSubmit(btn, msgId) {
   return true;
 }
 
+function remembered(key) { try { return localStorage.getItem('pth-' + key) || ''; } catch (e) { return ''; } }
+function remember(key, val) { try { if (val) localStorage.setItem('pth-' + key, val); } catch (e) {} }
+function copyText(text, btn) {
+  var done = function () { var old = btn.textContent; btn.textContent = '已複製 ✓'; setTimeout(function(){ btn.textContent = old; }, 1600); };
+  if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(text).then(done); }
+  else { var ta=document.createElement('textarea'); ta.value=text; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); done(); }
+}
+function recruitText(l) {
+  var st = computeStats(l, state.signups, state.checkins, todayLocal());
+  return '【徵封閉測試夥伴｜' + l.appName + '】\n' +
+    'Google Play 封測需要 12 人連續 14 天，目前還缺 ' + st.stillNeeded + ' 人。\n' +
+    '加入連結：' + (l.joinUrl || '') + '\n' +
+    '加入後到互助站按「我加入了」登記、每天打開用一下打卡：https://playtesthelp-tw.github.io/\n' +
+    '你也有 App 在封測的話留言跟我說，我們互測！';
+}
 function bindSignupForms() {
+  document.querySelectorAll('[data-checkin-jump]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      el('c-listingId').value = btn.getAttribute('data-checkin-jump');
+      document.getElementById('checkin').scrollIntoView({behavior:'smooth'});
+    });
+  });
+  document.querySelectorAll('[data-copy-recruit]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var l = state.listings.filter(function(x){ return String(x.id)===btn.getAttribute('data-copy-recruit'); })[0];
+      if (l) copyText(recruitText(l), btn);
+    });
+  });
   document.querySelectorAll('[data-signup-toggle]').forEach(function (btn) {
     btn.addEventListener('click', function () {
       var form = document.querySelector(
@@ -711,6 +740,7 @@ function bindSignupForms() {
         contact: form.elements.contact.value
       };
       var msg = form.querySelector('.form-msg');
+      remember('nickname', data.nickname); remember('contact', data.contact);
       var errors = validateSignup(data);
       if (errors.length) { msg.textContent = errors.join('、'); msg.className = 'form-msg err'; return; }
       var btn = form.querySelector('button[type=submit]');
@@ -738,6 +768,8 @@ function shareText() {
 
 function init() {
   el('l-startDate').value = todayLocal();
+  if (remembered('nickname')) { el('t-nickname').value = remembered('nickname'); el('c-nickname').value = remembered('nickname'); }
+  if (remembered('contact')) { el('t-contact').value = remembered('contact'); el('l-contact').value = remembered('contact'); }
   el('share-text').textContent = shareText();
   el('filter-region').addEventListener('change', renderBoard);
   el('filter-status').addEventListener('change', renderBoard);
@@ -781,6 +813,7 @@ function init() {
       mutualApp: el('t-mutualApp').value,
       contact: el('t-contact').value
     };
+    remember('nickname', data.nickname); remember('contact', data.contact);
     var errors = validateTester(data);
     if (errors.length) { setMsg('msg-tester', errors.join('、'), false); return; }
     var btn = el('btn-tester');
@@ -802,6 +835,7 @@ function init() {
       nickname: el('c-nickname').value,
       date: todayLocal()
     };
+    remember('nickname', data.nickname);
     var errors = validateCheckin(data);
     if (errors.length) { setMsg('msg-checkin', errors.join('、'), false); return; }
     var btn = el('btn-checkin');
