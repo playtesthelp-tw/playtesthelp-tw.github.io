@@ -121,6 +121,8 @@
 
 <nav class="chips">
   <a href="#board">刊登牆</a>
+  <a href="#queue">連續幫測</a>
+  <a href="#setup">加入群組設定</a>
   <a href="#post">我要刊登</a>
   <a href="#tester">我要當測試員</a>
   <a href="#checkin">每日打卡</a>
@@ -145,6 +147,35 @@
       <div class="card"><h3>1️⃣ 刊登你的 App</h3><p class="desc">點下方「我要刊登」，填 App 名稱和加入連結（Google 群組或 Play 測試連結），填完立刻上牆，免費。</p></div>
       <div class="card"><h3>2️⃣ 互相幫測</h3><p class="desc">在刊登牆挑別人的 App 加入測試，按「我加入了」登記；別人也會來幫你測，湊滿 12 人以上比較保險。</p></div>
       <div class="card"><h3>3️⃣ 每天打卡</h3><p class="desc">每天打開對方的 App 用一下，回來「每日打卡」登記。連續滿 14 天，就可以申請正式版上架。</p></div>
+    </div>
+  </section>
+
+  <section id="queue">
+    <h2>⏭️ 連續幫測：裝完一個，自動開下一個</h2>
+    <p class="sub">一次幫測多個 App 不用自己找。按「開始」會依序打開還缺人的刊登加入連結，裝完回來按「下一個」，直到全部幫完。</p>
+    <div class="panel">
+      <div id="queue-status" class="meta">載入中…</div>
+      <div class="actions" style="margin-top:12px">
+        <button type="button" class="primary" id="btn-queue-next">開始連續幫測</button>
+        <button type="button" id="btn-queue-all">⚡ 一次全開所有 App</button>
+        <button type="button" id="btn-queue-verify">🔍 檢測有沒有成功</button>
+        <button type="button" id="btn-queue-reset">重設進度</button>
+      </div>
+      <div id="queue-list" style="margin-top:12px"></div>
+    </div>
+  </section>
+
+  <section id="setup">
+    <h2>🔧 加入群組設定（第一次刊登先看）</h2>
+    <p class="sub">測試員要加入你的封閉測試，靠的是 Google 群組。設定一次就好，之後換人、補人都不用改名單。</p>
+    <div class="grid">
+      <div class="card"><h3>開發者：3 步設定好</h3><p class="desc">1️⃣ 到 Google 群組建立一個群組（例如 yourapp-testers@googlegroups.com），權限設為「任何人都可以加入」。
+2️⃣ Play Console → 測試與發布 → 測試 → 封閉測試 → 測試人員，把這個群組加進去，儲存並發布變更。
+3️⃣ 回來「我要刊登」，加入連結就貼群組連結。測試員加入群組後，用同一 Google 帳號開測試連結成為測試人員，再到 Play 商店安裝。</p></div>
+      <div class="card"><h3>測試員：加入只要同一個帳號</h3><p class="desc">1️⃣ 點刊登卡的「① 加入測試」，加入對方的 Google 群組。
+2️⃣ 用手機 Play 商店同一個 Google 帳號，開開發者給的測試連結，按「成為測試人員」。
+3️⃣ 回 Play 商店安裝 App，打開用一下，再回互助站登記＋每天打卡。
+⚠️ 群組、測試連結、Play 商店必須是同一個 Google 帳號，不同帳號會看不到測試版。</p></div>
     </div>
   </section>
 
@@ -436,7 +467,6 @@ function validateSignup(d) {
   var errors = [];
   if (!d.listingId) errors.push('缺少刊登編號');
   if (!trimLimit(d.nickname, LIMITS.nickname)) errors.push('請填暱稱');
-  if (!trimLimit(d.contact, LIMITS.contact)) errors.push('請填聯絡方式');
   return errors;
 }
 
@@ -569,10 +599,11 @@ function listingCard(l, today) {
       '<br>打卡：今日 <b>' + st.checkinToday + '</b> 人・累計 ' + st.checkinTotal +
       ' 人次（' + st.checkinDays + ' 天）' +
       '<br>聯絡：' + escapeHtml(l.contact) + '</div>' +
+    '<div class="meta">幫測 3 步：① 點「加入測試」用手機同一個 Google 帳號成為測試員並安裝　② 回來按「我加入了」登記（只填暱稱就好）　③ 每天打開用一下、按「今天打卡」</div>' +
     '<div class="actions">' +
       (joinUrl ? '<a class="btn primary" href="' + escapeHtml(joinUrl) +
-                 '" target="_blank" rel="noopener noreferrer">加入連結</a>' : '') +
-      '<button type="button" data-signup-toggle="' + escapeHtml(l.id) + '">我加入了，登記人數</button>' +
+                 '" target="_blank" rel="noopener noreferrer" data-join-link="' + escapeHtml(l.id) + '">① 加入測試</a>' : '') +
+      '<button type="button" data-signup-toggle="' + escapeHtml(l.id) + '">② 我加入了，登記</button>' +
       '<button type="button" data-checkin-jump="' + escapeHtml(l.id) + '">今天打卡</button>' +
       '<button type="button" data-copy-recruit="' + escapeHtml(l.id) + '">複製招募文案</button>' +
     '</div>' +
@@ -580,8 +611,8 @@ function listingCard(l, today) {
       '<div class="row2">' +
         '<div class="field"><label>暱稱 *</label>' +
           '<input type="text" name="nickname" maxlength="40" value="' + escapeHtml(remembered('nickname')) + '" required></div>' +
-        '<div class="field"><label>聯絡方式 *</label>' +
-          '<input type="text" name="contact" maxlength="120" placeholder="Email 或 Threads" value="' + escapeHtml(remembered('contact')) + '" required></div>' +
+        '<div class="field"><label>聯絡方式 <span class=\"hint\">（選填）</span></label>' +
+          '<input type="text" name="contact" maxlength="120" placeholder="Email 或 Threads，可不填" value="' + escapeHtml(remembered('contact')) + '"></div>' +
       '</div>' +
       '<button type="submit" class="primary">登記加入</button>' +
       '<div class="form-msg" role="status"></div>' +
@@ -659,6 +690,30 @@ function renderCheckinOptions() {
   select.value = current;
 }
 
+function queueDone() { try { return JSON.parse(localStorage.getItem('pth-queue-done') || '[]'); } catch (e) { return []; } }
+function queueSave(done) { try { localStorage.setItem('pth-queue-done', JSON.stringify(done)); } catch (e) {} }
+function queueItems() {
+  var today = todayLocal();
+  return state.listings.filter(function (l) {
+    return !computeStats(l, state.signups, state.checkins, today).isFull && safeUrl(l.joinUrl);
+  });
+}
+function renderQueue() {
+  var box = el('queue-list'), status = el('queue-status'), btn = el('btn-queue-next');
+  if (!box) return;
+  if (!state.loaded) { status.textContent = '載入中…'; return; }
+  var items = queueItems(), done = queueDone();
+  var remaining = items.filter(function (l) { return done.indexOf(String(l.id)) < 0; });
+  status.innerHTML = items.length === 0 ? '目前沒有缺人的刊登，之後有人刊登會出現在這裡。' :
+    '還缺人的刊登共 <b>' + items.length + '</b> 個，你已幫測 <b>' + (items.length - remaining.length) + '</b> 個' +
+    (remaining.length ? '，下一個：<b>' + escapeHtml(remaining[0].appName) + '</b>' : '，全部幫完了，謝謝你 🎉');
+  btn.textContent = remaining.length ? (done.length ? '下一個：' + remaining[0].appName : '開始連續幫測') : '全部幫完了';
+  btn.disabled = !remaining.length;
+  box.innerHTML = items.map(function (l) {
+    var isDone = done.indexOf(String(l.id)) >= 0;
+    return '<div class="meta">' + (isDone ? '✅' : '⬜') + ' ' + escapeHtml(l.appName) + '</div>';
+  }).join('');
+}
 function renderAll() {
   renderBanner();
   renderStats();
@@ -666,6 +721,7 @@ function renderAll() {
   renderBoard();
   renderTesters();
   renderCheckinOptions();
+  renderQueue();
 }
 
 function loadAndRender() {
@@ -711,6 +767,12 @@ function recruitText(l) {
     '你也有 App 在封測的話留言跟我說，我們互測！';
 }
 function bindSignupForms() {
+  document.querySelectorAll('[data-join-link]').forEach(function (a) {
+    a.addEventListener('click', function () {
+      var form = document.querySelector('[data-signup-form="' + a.getAttribute('data-join-link') + '"]');
+      if (form) form.classList.add('open');
+    });
+  });
   document.querySelectorAll('[data-checkin-jump]').forEach(function (btn) {
     btn.addEventListener('click', function () {
       el('c-listingId').value = btn.getAttribute('data-checkin-jump');
@@ -737,7 +799,7 @@ function bindSignupForms() {
       var data = {
         listingId: listingId,
         nickname: form.elements.nickname.value,
-        contact: form.elements.contact.value
+        contact: form.elements.contact.value || '未留聯絡方式'
       };
       var msg = form.querySelector('.form-msg');
       remember('nickname', data.nickname); remember('contact', data.contact);
@@ -771,6 +833,35 @@ function init() {
   if (remembered('nickname')) { el('t-nickname').value = remembered('nickname'); el('c-nickname').value = remembered('nickname'); }
   if (remembered('contact')) { el('t-contact').value = remembered('contact'); el('l-contact').value = remembered('contact'); }
   el('share-text').textContent = shareText();
+  el('btn-queue-next').addEventListener('click', function () {
+    var done = queueDone();
+    var next = queueItems().filter(function (l) { return done.indexOf(String(l.id)) < 0; })[0];
+    if (!next) return;
+    window.open(safeUrl(next.joinUrl), '_blank', 'noopener');
+    done.push(String(next.id)); queueSave(done); renderQueue();
+  });
+  el('btn-queue-all').addEventListener('click', function () {
+    var done = queueDone();
+    var remaining = queueItems().filter(function (l) { return done.indexOf(String(l.id)) < 0; });
+    remaining.forEach(function (l, i) {
+      setTimeout(function () { window.open(safeUrl(l.joinUrl), '_blank', 'noopener'); }, i * 400);
+      done.push(String(l.id));
+    });
+    queueSave(done); renderQueue();
+    el('queue-status').innerHTML += '<br>已依序開啟 ' + remaining.length + ' 個加入連結；若瀏覽器擋彈出視窗，請允許本站彈出視窗後按「重設進度」再全開一次。';
+  });
+  el('btn-queue-verify').addEventListener('click', function () {
+    var nick = remembered('nickname');
+    var today = todayLocal();
+    if (!nick) { el('queue-status').innerHTML = '先在任一刊登按「② 我加入了」填暱稱登記，之後就能用同暱稱檢測。'; return; }
+    var rows = queueItems().map(function (l) {
+      var signed = state.signups.some(function (x) { return String(x.listingId) === String(l.id) && String(x.nickname).toLowerCase() === nick.toLowerCase(); });
+      var checked = state.checkins.some(function (x) { return String(x.listingId) === String(l.id) && String(x.nickname).toLowerCase() === nick.toLowerCase() && String(x.date).slice(0,10) === today; });
+      return '<div class="meta">' + (signed && checked ? '✅ 成功' : signed ? '🟡 已登記、今天還沒打卡' : '⚠️ 還沒登記') + '｜' + escapeHtml(l.appName) + '</div>';
+    });
+    el('queue-list').innerHTML = '<div class="meta"><b>檢測結果（暱稱：' + escapeHtml(nick) + '）</b>：✅=已登記＋今日已打卡，代表幫測成功被記錄。</div>' + rows.join('');
+  });
+  el('btn-queue-reset').addEventListener('click', function () { queueSave([]); renderQueue(); });
   el('filter-region').addEventListener('change', renderBoard);
   el('filter-status').addEventListener('change', renderBoard);
 
