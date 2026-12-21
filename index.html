@@ -151,7 +151,7 @@
   </section>
 
   <section id="queue">
-    <h2>⏭️ 連續幫測：裝完一個，自動開下一個</h2>
+    <h2>⏭️ 今日任務：連續幫測，裝完一個自動開下一個</h2>
     <p class="sub">一次幫測多個 App 不用自己找。按「開始」會依序打開還缺人的刊登加入連結，裝完回來按「下一個」，直到全部幫完。</p>
     <div class="panel">
       <div id="queue-status" class="meta">載入中…</div>
@@ -227,7 +227,7 @@
         </div>
         <div class="field">
           <label for="l-neededCount">需要人數 *</label>
-          <input type="number" id="l-neededCount" min="1" max="100" value="12" required>
+          <input type="number" id="l-neededCount" min="1" max="100" value="15" required>
         </div>
       </div>
       <div class="row2">
@@ -331,7 +331,7 @@
     <h2>🤝 沒時間慢慢湊？湊滿服務</h2>
     <p class="sub">刊登和互測永遠免費。趕時間、湊不到人、或怕中途掉人的，可以用付費服務，我們幫你把人找齊、盯滿 14 天。</p>
     <ul class="rules">
-      <li><b>保證湊滿 NT$499／個 App</b>：媒合 12 名以上真人測試員（台灣地區可指定），每日提醒打卡，中途退出免費補人，直到滿 14 天。湊不滿全額退費。</li>
+      <li><b>保證湊滿 NT$499／個 App</b>：媒合 12 名以上真人測試員（台灣地區可指定），每日提醒打卡，中途退出免費補人，直到滿 14 天，附 14 天回饋整理（申請正式版直接可用）。湊不滿全額退費。</li>
       <li><b>刊登置頂 NT$99／14 天</b>：你的刊登排在刊登牆最前面，先被測試員看到。</li>
       <li><b>正式版申請協助 NT$299</b>：幫你整理測試回饋、寫申請正式版時 Google 問的問題（測試方式、回饋、改了什麼）。</li>
     </ul>
@@ -587,7 +587,8 @@ function listingCard(l, today) {
     '<div class="tags">' +
       '<span class="tag">' + escapeHtml(l.region) + '</span>' +
       (st.isFull ? '<span class="tag full">已滿 ' + st.neededCount + ' 人</span>'
-                 : '<span class="tag hot">還缺 ' + st.stillNeeded + ' 人</span>') +
+                 : st.joinedCount >= 12 ? '<span class="tag full">已達 12 人門檻・再招 ' + st.stillNeeded + ' 人緩衝</span>'
+                 : '<span class="tag hot">還缺 ' + st.stillNeeded + ' 人（門檻 12 人）</span>') +
       (l.willingMutual === true || l.willingMutual === 'true' || l.willingMutual === 'TRUE'
         ? '<span class="tag">願意互測</span>' : '') +
     '</div>' +
@@ -653,6 +654,14 @@ function renderBoard() {
   bindSignupForms();
 }
 
+function creditBadge(nick) {
+  var n = String(nick || '').toLowerCase();
+  var joins = state.signups.filter(function (x) { return String(x.nickname).toLowerCase() === n; }).length;
+  var days = {};
+  state.checkins.forEach(function (x) { if (String(x.nickname).toLowerCase() === n) days[String(x.date).slice(0,10)] = true; });
+  var pts = joins * 5 + Object.keys(days).length * 10;
+  return '<br>信用點數：<b>' + pts + '</b>（幫測 ' + joins + ' 個・打卡 ' + Object.keys(days).length + ' 天）';
+}
 function renderTesters() {
   var box = el('tester-list');
   if (!apiConfigured(API_URL)) {
@@ -674,7 +683,7 @@ function renderTesters() {
       (t.mutualApp ? '<span class="tag hot">互測：' + escapeHtml(t.mutualApp) + '</span>' : '') +
       '</div><div class="meta">' +
       (t.device ? '裝置：' + escapeHtml(t.device) + '<br>' : '') +
-      '聯絡：' + escapeHtml(t.contact) + '</div></div>';
+      '聯絡：' + escapeHtml(t.contact) + creditBadge(t.nickname) + '</div></div>';
   }).join('') + '</div>';
 }
 
@@ -703,9 +712,16 @@ function renderQueue() {
   if (!state.loaded) { status.textContent = '載入中…'; return; }
   var items = queueItems(), done = queueDone();
   var remaining = items.filter(function (l) { return done.indexOf(String(l.id)) < 0; });
-  status.innerHTML = items.length === 0 ? '目前沒有缺人的刊登，之後有人刊登會出現在這裡。' :
+  var nick = remembered('nickname');
+  var myDays = {};
+  state.checkins.forEach(function (x) { if (nick && String(x.nickname).toLowerCase() === nick.toLowerCase()) myDays[String(x.date).slice(0,10)] = true; });
+  var streak = 0, d = new Date();
+  if (!myDays[todayLocal()]) d.setDate(d.getDate() - 1);
+  while (true) { var k = d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); if (!myDays[k]) break; streak++; d.setDate(d.getDate() - 1); }
+  var streakText = nick ? '你已連續打卡 <b>' + streak + ' 天</b> 🔥<br>' : '';
+  status.innerHTML = streakText + (items.length === 0 ? '目前沒有缺人的刊登，之後有人刊登會出現在這裡。' :
     '還缺人的刊登共 <b>' + items.length + '</b> 個，你已幫測 <b>' + (items.length - remaining.length) + '</b> 個' +
-    (remaining.length ? '，下一個：<b>' + escapeHtml(remaining[0].appName) + '</b>' : '，全部幫完了，謝謝你 🎉');
+    (remaining.length ? '，下一個：<b>' + escapeHtml(remaining[0].appName) + '</b>' : '，全部幫完了，謝謝你 🎉'));
   btn.textContent = remaining.length ? (done.length ? '下一個：' + remaining[0].appName : '開始連續幫測') : '全部幫完了';
   btn.disabled = !remaining.length;
   box.innerHTML = items.map(function (l) {
@@ -874,7 +890,7 @@ function init() {
       .then(function () {
         setMsg('msg-listing', '刊登好了，已經上牆！把網站分享出去招人吧。', true);
         el('form-listing').reset();
-        el('l-neededCount').value = 12;
+        el('l-neededCount').value = 15;
         el('l-startDate').value = todayLocal();
         el('l-willingMutual').checked = true;
         return loadAndRender();
